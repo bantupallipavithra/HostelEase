@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HostelEase - Student Management</title>
+
+    <link rel="stylesheet" href="student.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <h2>HostelEase</h2>
+
+            <nav>
+                <a href="../dashboard/dashboard.html">Dashboard</a>
+                <a href="student.html" class="active">Students</a>
+                <a href="../room/room.html">Rooms</a>
+                <a href="../complaint/complaint.html">Complaints</a>
+                <a href="../allocation/allocation.html">Allocation</a>
+            </nav>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Page Header -->
+            <header>
+                <h1>Student Management</h1>
+                <p>Manage hostel student information</p>
+            </header>
+
+
+            <!-- Student Actions -->
+            <section class="student-actions">
+
+                <h2>Student List</h2>
+
+                <button id="addStudentBtn">
+                    + Add Student
+                </button>
+
+            </section>
+
+
+            <!-- Student Table -->
+            <section class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Course</th>
+                            <th>College</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTableBody">
+
+                        <tr>
+                            <td colspan="7">Loading students...</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+
+            <!-- ================================= -->
+            <!-- ADD / EDIT STUDENT MODAL -->
+            <!-- ================================= -->
+
+            <div id="studentModal" class="modal">
+
+                <div class="modal-content">
+
+                    <div class="modal-header">
+
+                        <h2 id="modalTitle">Add New Student</h2>
+
+                        <button type="button"
+                                id="closeModalBtn"
+                                class="close-btn">
+                            &times;
+                        </button>
+
+                    </div>
+
+
+                    <!-- Student Form -->
+                    <form id="addStudentForm">
+
+                        <div class="form-group">
+
+                            <label for="name">Student Name</label>
+
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                placeholder="Enter student name"
+                                required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="email">Email</label>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Enter email address"
+                                required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="phone">Phone Number</label>
+
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                placeholder="Enter 10-digit phone number"
+                                pattern="[0-9]{10}"
+                                maxlength="10"
+                                required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="course">Course</label>
+
+                            <input
+                                type="text"
+                                id="course"
+                                name="course"
+                                placeholder="Enter course"
+                                required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="college">College</label>
+
+                            <input
+                                type="text"
+                                id="college"
+                                name="college"
+                                placeholder="Enter college name"
+                                required>
+
+                        </div>
+
+
+                        <!-- Form Buttons -->
+                        <div class="form-actions">
+
+                            <button type="submit" id="saveStudentBtn">
+                                Save Student
+                            </button>
+
+                            <button
+                                type="button"
+                                id="cancelModalBtn"
+                                class="cancel-btn">
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- DELETE CONFIRMATION MODAL -->
+            <!-- ================================= -->
+
+            <div id="deleteModal" class="modal">
+
+                <div class="modal-content delete-modal-content">
+
+                    <div class="modal-header">
+
+                        <h2>Delete Student</h2>
+
+                        <button
+                            type="button"
+                            id="closeDeleteModalBtn"
+                            class="close-btn">
+                            &times;
+                        </button>
+
+                    </div>
+
+
+                    <p id="deleteMessage">
+                        Are you sure you want to delete this student?
+                    </p>
+
+
+                    <!-- Delete Confirmation Buttons -->
+                    <div class="form-actions">
+
+                        <button
+                            type="button"
+                            id="confirmDeleteBtn">
+                            Yes, Delete
+                        </button>
+
+                        <button
+                            type="button"
+                            id="cancelDeleteBtn"
+                            class="cancel-btn">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </main>
+
+    </div>
+
+
+    <!-- JavaScript -->
+    <script src="student.js"></script>
+
+</body>
+
+</html>

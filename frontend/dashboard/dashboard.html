@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HostelEase - Dashboard</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>HostelEase</h2>
+
+            <nav>
+                <a href="#" class="active">Dashboard</a>
+                <a href="#">Students</a>
+                <a href="#">Rooms</a>
+                <a href="#">Complaints</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header>
+                <h1>Dashboard</h1>
+                <p>Welcome to HostelEase Management System</p>
+            </header>
+
+            <!-- Dashboard Cards -->
+            <section class="dashboard-cards">
+
+                <div class="card">
+                    <h3>Total Students</h3>
+                    <p id="totalStudents">Loading...</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Rooms</h3>
+                    <p id="totalRooms">Loading...</p>
+                </div>
+
+                <div class="card">
+                    <h3>Occupied Beds</h3>
+                    <p id="totalOccupiedBeds">Loading...</p>
+                </div>
+
+                <div class="card">
+                    <h3>Available Beds</h3>
+                    <p id="totalAvailableBeds">Loading...</p>
+                </div>
+
+                <div class="card">
+                    <h3>Full Rooms</h3>
+                    <p id="fullRooms">Loading...</p>
+                </div>
+
+                <div class="card">
+                    <h3>Pending Complaints</h3>
+                    <p id="pendingComplaints">Loading...</p>
+                </div>
+
+                <div class="card">
+                    <h3>Resolved Complaints</h3>
+                    <p id="resolvedComplaints">Loading...</p>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="dashboard.js"></script>
+
+</body>
+</html>
