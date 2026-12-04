@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HostelEase | Register</title>
+
+    <link rel="stylesheet" href="register.css">
+</head>
+
+<body>
+
+    <div class="register-container">
+
+        <!-- Left Section -->
+        <div class="register-left">
+
+            <a href="../home/home.html" class="logo">
+                🏡 Hostel<span>Ease</span>
+            </a>
+
+            <div class="welcome-content">
+
+                <h1>Join HostelEase!</h1>
+
+                <p>
+                    Create your account and experience
+                    a happier, easier hostel life.
+                </p>
+
+                <div class="register-illustration">
+                    🏡
+                </div>
+
+                <h3>Your Hostel Life, Made Happier!</h3>
+
+            </div>
+
+        </div>
+
+
+        <!-- Right Section -->
+        <div class="register-right">
+
+            <div class="register-form">
+
+                <h2>Create Your Account</h2>
+
+                <p class="subtitle">
+                    Fill in your details to get started
+                </p>
+
+                <form id="registerForm">
+
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" placeholder="Choose a username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="Enter your phone number"
+                            pattern="[0-9]{10}" maxlength="10" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="course">Course</label>
+                        <input type="text" id="course" name="course" placeholder="Enter your course" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="college">College Name</label>
+                        <input type="text" id="college" name="college" placeholder="Enter your college name" required>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+
+                        <div class="password-wrapper">
+                            <input type="password" id="password" name="password" placeholder="Create a password"
+                                required>
+
+                            <button type="button" id="togglePassword">Show</button>
+                        </div>
+                    </div>
+
+
+                    <button type="submit" class="register-submit-btn">
+                        Create Account
+                    </button>
+
+                    <p id="message"></p>
+
+                </form>
+
+                <p class="login-text">
+                    Already have an account?
+                    <a href="../login/login.html">Login here</a>
+                </p>
+
+                <a href="../home/home.html" class="back-home">
+                    ← Back to Home
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="register.js"></script>
+
+</body>
+
+</html>

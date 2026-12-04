@@ -2,133 +2,224 @@
 package com.hostelease.hostelease.service;
 
 import java.util.List;
-
+import com.hostelease.hostelease.dto.AdminComplaintResponse;
 import org.springframework.stereotype.Service;
-import com.hostelease.hostelease.entity.User;
-import com.hostelease.hostelease.repository.UserRepository;
+import org.springframework.transaction.annotation.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import com.hostelease.hostelease.dto.StudentComplaintResponse;
+import com.hostelease.hostelease.dto.AiComplaintAnalysis;
+import com.hostelease.hostelease.dto.ComplaintRequest;
 import com.hostelease.hostelease.entity.Complaint;
 import com.hostelease.hostelease.entity.Student;
-import com.hostelease.hostelease.repository.ComplaintRepository;
-import com.hostelease.hostelease.repository.StudentRepository;
 import com.hostelease.hostelease.exception.InvalidComplaintStatusException;
 import com.hostelease.hostelease.exception.ResourceNotFoundException;
+import com.hostelease.hostelease.repository.ComplaintRepository;
+import com.hostelease.hostelease.repository.StudentRepository;
 
 @Service
 public class ComplaintService {
 
     private final ComplaintRepository complaintRepository;
     private final StudentRepository studentRepository;
-    private final UserRepository userRepository;
+    private final StudentService studentService;
+    private static final Logger logger = LoggerFactory.getLogger(ComplaintService.class);
+    private final OpenAIService openAIService;
 
     public ComplaintService(
             ComplaintRepository complaintRepository,
             StudentRepository studentRepository,
-            UserRepository userRepository) {
+            StudentService studentService,
+            OpenAIService openAIService) {
 
         this.complaintRepository = complaintRepository;
         this.studentRepository = studentRepository;
-        this.userRepository = userRepository;
+        this.studentService = studentService;
+        this.openAIService = openAIService;
     }
 
-    // Add Complaint
-    public Complaint addComplaint(Long studentId, Complaint complaint) {
+    // Student: Submit own complaint
+    public StudentComplaintResponse addMyComplaint(
+            String username,
+            ComplaintRequest request) {
 
-        Student student = studentRepository.findById(studentId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Student not found with id: " + studentId));
+        Student student = studentService.getMyProfile(username);
 
+        if (student.getUser() == null || !student.getUser().isActive()) {
+            throw new IllegalStateException(
+                    "Inactive or unlinked student cannot submit complaints");
+        }
+
+        Complaint complaint = new Complaint();
+
+        complaint.setTitle(request.getTitle());
+        complaint.setDescription(request.getDescription());
+        complaint.setCategory(request.getCategory());
+        complaint.setStatus("PENDING");
         complaint.setStudent(student);
 
-        return complaintRepository.save(complaint);
+        // Step 1: Save complaint first
+        Complaint savedComplaint = complaintRepository.save(complaint);
+
+        // Step 2: Analyse complaint using AI
+        try {
+            AiComplaintAnalysis analysis = openAIService.analyzeComplaint(
+                    savedComplaint.getTitle(),
+                    savedComplaint.getDescription(),
+                    savedComplaint.getCategory());
+
+            // Step 3: Store AI suggestions
+            savedComplaint.setAiSuggestedCategory(
+                    analysis.getSuggestedCategory());
+
+            savedComplaint.setPriority(analysis.getPriority());
+            savedComplaint.setSentiment(analysis.getSentiment());
+            savedComplaint.setAiSummary(analysis.getSummary());
+            savedComplaint.setSuggestedAction(analysis.getSuggestedAction());
+
+            savedComplaint = complaintRepository.save(savedComplaint);
+
+        } catch (Exception e) {
+            logger.warn(
+                    "AI analysis failed for complaint ID {}",
+                    savedComplaint.getId(), e);
+        }
+
+        return toStudentResponse(savedComplaint);
     }
 
-    // Get All Complaints
-    public List<Complaint> getAllComplaints() {
-        return complaintRepository.findAll();
+    // Student: View own complaints
+    @Transactional(readOnly = true)
+    public List<StudentComplaintResponse> getMyComplaints(String username) {
+
+        Student student = studentService.getMyProfile(username);
+
+        return complaintRepository.findByStudent_Id(student.getId())
+                .stream()
+                .map(this::toStudentResponse)
+                .toList();
     }
 
-    // Get complaints of the logged-in student
-    public List<Complaint> getMyComplaints(String username) {
+    // Admin: View all complaints
+    @Transactional(readOnly = true)
+    public List<AdminComplaintResponse> getAllComplaints() {
 
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "User not found: " + username));
-
-        Student student = studentRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Student profile not linked to this account"));
-
-        return complaintRepository.findByStudentId(student.getId());
+        return complaintRepository.findAll()
+                .stream()
+                .map(this::toAdminResponse)
+                .toList();
     }
 
-    // Get Complaint By ID
+    // Admin: View complaint by ID with AI analysis
+    @Transactional(readOnly = true)
+    public AdminComplaintResponse getAdminComplaintById(Long id) {
+
+        Complaint complaint = getComplaintById(id);
+
+        return toAdminResponse(complaint);
+    }
+
+    // Admin: View complaints by student ID
+    public List<Complaint> getComplaintsByStudent(Long studentId) {
+
+        if (!studentRepository.existsById(studentId)) {
+            throw new ResourceNotFoundException(
+                    "Student not found with id: " + studentId);
+        }
+
+        return complaintRepository.findByStudent_Id(studentId);
+    }
+
+    // Admin: View complaint by ID
     public Complaint getComplaintById(Long id) {
+
         return complaintRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Complaint not found with id: " + id));
     }
 
-    // Update Complaint
-    public Complaint updateComplaint(Long id, Complaint updatedComplaint) {
+    // Admin: Update complaint details
+    public Complaint updateComplaint(
+            Long id,
+            ComplaintRequest request) {
 
-        Complaint existingComplaint = complaintRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Complaint not found with id: " + id));
+        Complaint complaint = getComplaintById(id);
 
-        existingComplaint.setTitle(updatedComplaint.getTitle());
-        existingComplaint.setDescription(updatedComplaint.getDescription());
-        existingComplaint.setCategory(updatedComplaint.getCategory());
-
-        return complaintRepository.save(existingComplaint);
-    }
-
-    // Update Complaint Status
-    public Complaint updateComplaintStatus(Long id, String status) {
-
-        Complaint complaint = complaintRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Complaint not found with id: " + id));
-
-        // Normalize status
-        status = status.trim().toUpperCase();
-
-        // Validate status
-        if (!status.equals("PENDING")
-                && !status.equals("IN_PROGRESS")
-                && !status.equals("RESOLVED")) {
-
-            throw new InvalidComplaintStatusException(
-                    "Invalid complaint status. Allowed statuses: PENDING, IN_PROGRESS, RESOLVED");
+        if (!"PENDING".equals(complaint.getStatus())) {
+            throw new IllegalStateException(
+                    "Only pending complaints can be updated");
         }
 
-        complaint.setStatus(status);
+        complaint.setTitle(request.getTitle());
+        complaint.setDescription(request.getDescription());
+        complaint.setCategory(request.getCategory());
 
         return complaintRepository.save(complaint);
     }
 
-    // Delete Complaint
+    // Admin: Update complaint status
+    public Complaint updateComplaintStatus(Long id, String status) {
+
+        Complaint complaint = getComplaintById(id);
+
+        if (status == null || status.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Complaint status cannot be empty");
+        }
+
+        String newStatus = status.trim().toUpperCase();
+
+        List<String> validStatuses = List.of(
+                "PENDING",
+                "IN_PROGRESS",
+                "RESOLVED",
+                "REJECTED");
+
+        if (!validStatuses.contains(newStatus)) {
+            throw new InvalidComplaintStatusException(
+                    "Invalid complaint status: " + status);
+        }
+
+        complaint.setStatus(newStatus);
+
+        return complaintRepository.save(complaint);
+    }
+
+    private StudentComplaintResponse toStudentResponse(Complaint complaint) {
+
+        return new StudentComplaintResponse(
+                complaint.getId(),
+                complaint.getTitle(),
+                complaint.getDescription(),
+                complaint.getCategory(),
+                complaint.getStatus(),
+                complaint.getCreatedAt());
+    }
+
+    private AdminComplaintResponse toAdminResponse(Complaint complaint) {
+
+        Student student = complaint.getStudent();
+
+        return new AdminComplaintResponse(
+                complaint.getId(),
+                complaint.getTitle(),
+                complaint.getDescription(),
+                complaint.getCategory(),
+                complaint.getStatus(),
+                complaint.getCreatedAt(),
+                student.getName(),
+                student.getEmail(),
+                complaint.getAiSuggestedCategory(),
+                complaint.getPriority(),
+                complaint.getSentiment(),
+                complaint.getAiSummary(),
+                complaint.getSuggestedAction());
+    }
+
     public void deleteComplaint(Long id) {
 
-        Complaint complaint = complaintRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Complaint not found with id: " + id));
+    Complaint complaint = getComplaintById(id);
 
-        complaintRepository.delete(complaint);
-    }
-
-    public Complaint addMyComplaint(String username, Complaint complaint) {
-
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "User not found: " + username));
-
-        Student student = studentRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Student profile not linked to this account"));
-
-        complaint.setStudent(student);
-
-        return complaintRepository.save(complaint);
-    }
-
+    complaintRepository.delete(complaint);
+}
 }

@@ -8,30 +8,35 @@ import jakarta.validation.constraints.Size;
 
 public class RegisterRequest {
 
-    @NotBlank(message = "Username cannot be blank")
+    @NotBlank(message = "Username is required")
     private String username;
 
-    @NotBlank(message = "Password cannot be blank")
+    @NotBlank(message = "Password is required")
     @Size(min = 8, message = "Password must contain at least 8 characters")
     private String password;
 
-    @NotBlank(message = "Student name cannot be blank")
+    @NotBlank(message = "Name is required")
     private String name;
 
-    @NotBlank(message = "Email cannot be blank")
-    @Email(message = "Please enter a valid email")
+    @NotBlank(message = "Email is required")
+    @Email(message = "Enter a valid email")
     private String email;
 
-    @NotBlank(message = "Phone number cannot be blank")
-    @Pattern(regexp = "^[0-9]{10}$",
-            message = "Phone number must contain exactly 10 digits")
+    @NotBlank(message = "Phone number is required")
+    @Pattern(
+        regexp = "^[0-9]{10}$",
+        message = "Phone number must contain exactly 10 digits"
+    )
     private String phone;
 
-    @NotBlank(message = "Course cannot be blank")
+    @NotBlank(message = "Course is required")
     private String course;
 
-    @NotBlank(message = "College cannot be blank")
+    @NotBlank(message = "College is required")
     private String college;
+
+    public RegisterRequest() {
+    }
 
     public String getUsername() {
         return username;

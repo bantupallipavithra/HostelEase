@@ -3,12 +3,16 @@ package com.hostelease.hostelease.controller;
 
 import java.util.List;
 
-import org.springframework.web.bind.annotation.*;
-
-import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+import com.hostelease.hostelease.dto.AdminComplaintResponse;
+import com.hostelease.hostelease.dto.ComplaintRequest;
+import com.hostelease.hostelease.dto.StudentComplaintResponse;
 import com.hostelease.hostelease.entity.Complaint;
 import com.hostelease.hostelease.service.ComplaintService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/complaints")
@@ -21,46 +25,46 @@ public class ComplaintController {
         this.complaintService = complaintService;
     }
 
-    // Add Complaint
-    @PostMapping("/student/{studentId}")
-    public Complaint addComplaint(
-            @PathVariable Long studentId,
-            @Valid @RequestBody Complaint complaint) {
+    // Student: Submit own complaint
+    @PostMapping("/my")
+    public StudentComplaintResponse addMyComplaint(
+            Authentication authentication,
+            @Valid @RequestBody ComplaintRequest request) {
 
-        return complaintService.addComplaint(studentId, complaint);
+        return complaintService.addMyComplaint(
+                authentication.getName(), request);
     }
 
-    // Get All Complaints
+    // Student: View own complaints
+    @GetMapping("/my")
+    public List<StudentComplaintResponse> getMyComplaints(
+            Authentication authentication) {
+
+        return complaintService.getMyComplaints(authentication.getName());
+    }
+
+    // Admin: View all complaints
     @GetMapping
-    public List<Complaint> getAllComplaints() {
+    public List<AdminComplaintResponse> getAllComplaints() {
         return complaintService.getAllComplaints();
     }
 
-    // Get complaints of the logged-in student
-    @GetMapping("/my")
-    public List<Complaint> getMyComplaints(Authentication authentication) {
-
-        String username = authentication.getName();
-
-        return complaintService.getMyComplaints(username);
+    // Admin: View complaint by ID with AI analysis
+    @GetMapping("/{id}")
+    public AdminComplaintResponse getComplaintById(@PathVariable Long id) {
+        return complaintService.getAdminComplaintById(id);
     }
 
-    // Get Complaint By ID
-    @GetMapping("/{id:\\d+}")
-    public Complaint getComplaintById(@PathVariable Long id) {
-        return complaintService.getComplaintById(id);
-    }
-
-    // Update Complaint
+    // Admin: Update complaint details
     @PutMapping("/{id}")
     public Complaint updateComplaint(
             @PathVariable Long id,
-            @Valid @RequestBody Complaint complaint) {
+            @Valid @RequestBody ComplaintRequest request) {
 
-        return complaintService.updateComplaint(id, complaint);
+        return complaintService.updateComplaint(id, request);
     }
 
-    // Update Complaint Status
+    // Admin: Update complaint status
     @PatchMapping("/{id}/status")
     public Complaint updateComplaintStatus(
             @PathVariable Long id,
@@ -69,22 +73,11 @@ public class ComplaintController {
         return complaintService.updateComplaintStatus(id, status);
     }
 
-    // Delete Complaint
     @DeleteMapping("/{id}")
-    public String deleteComplaint(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteComplaint(@PathVariable Long id) {
 
         complaintService.deleteComplaint(id);
 
-        return "Complaint deleted successfully";
+        return ResponseEntity.noContent().build();
     }
-
-    @PostMapping("/my")
-    public Complaint addMyComplaint(
-            Authentication authentication,
-            @Valid @RequestBody Complaint complaint) {
-
-        return complaintService.addMyComplaint(
-                authentication.getName(), complaint);
-    }
-
 }

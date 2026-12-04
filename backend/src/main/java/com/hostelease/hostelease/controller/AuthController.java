@@ -1,36 +1,34 @@
 
 package com.hostelease.hostelease.controller;
 
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.SecurityContextRepository;
 
 import com.hostelease.hostelease.dto.LoginRequest;
 import com.hostelease.hostelease.dto.RegisterRequest;
 import com.hostelease.hostelease.service.AuthService;
+import com.hostelease.hostelease.service.JwtService;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final SecurityContextRepository securityContextRepository;
     private final AuthService authService;
+    private final JwtService jwtService;
 
     public AuthController(
             AuthService authService,
-            SecurityContextRepository securityContextRepository) {
+            JwtService jwtService) {
 
         this.authService = authService;
-        this.securityContextRepository = securityContextRepository;
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/register")
@@ -45,23 +43,24 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(
-            @RequestBody LoginRequest request,
-            HttpServletRequest httpRequest,
-            HttpServletResponse httpResponse) {
+    public ResponseEntity<Map<String, String>> login(
+            @Valid @RequestBody LoginRequest request) {
 
         Authentication authentication = authService.login(request);
 
-        SecurityContext context =
-                SecurityContextHolder.createEmptyContext();
+        String token = jwtService.generateToken(authentication.getName());
 
-        context.setAuthentication(authentication);
+        String role = authentication.getAuthorities()
+                .iterator()
+                .next()
+                .getAuthority()
+                .replace("ROLE_", "");
 
-        SecurityContextHolder.setContext(context);
-
-        securityContextRepository.saveContext(
-                context, httpRequest, httpResponse);
-
-        return ResponseEntity.ok("Login successful");
+        return ResponseEntity.ok(Map.of(
+                "message", "Login successful",
+                "username", authentication.getName(),
+                "role", role,
+                "token", token
+        ));
     }
 }

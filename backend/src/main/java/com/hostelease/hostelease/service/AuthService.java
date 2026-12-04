@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.hostelease.hostelease.dto.LoginRequest;
 import com.hostelease.hostelease.dto.RegisterRequest;
+import com.hostelease.hostelease.entity.Role;
 import com.hostelease.hostelease.entity.Student;
 import com.hostelease.hostelease.entity.User;
 import com.hostelease.hostelease.repository.StudentRepository;
@@ -55,9 +56,10 @@ public class AuthService {
 
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole("STUDENT");
+        user.setRole(Role.STUDENT);
+        user.setActive(true);
 
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
 
         // Create Student profile
         Student student = new Student();
@@ -68,8 +70,8 @@ public class AuthService {
         student.setCourse(request.getCourse());
         student.setCollege(request.getCollege());
 
-        // Link Student with User
-        student.setUser(user);
+        // Connect Student with User account
+        student.setUser(savedUser);
 
         studentRepository.save(student);
 
@@ -81,8 +83,6 @@ public class AuthService {
         return authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getUsername(),
-                        request.getPassword()
-                )
-        );
+                        request.getPassword()));
     }
 }

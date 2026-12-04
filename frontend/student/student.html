@@ -1,263 +1,182 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>HostelEase - Student Management</title>
+    <title>HostelEase - Student Dashboard</title>
 
     <link rel="stylesheet" href="student.css">
 </head>
 
 <body>
 
-    <div class="container">
+    <div class="dashboard-container">
 
         <!-- Sidebar -->
         <aside class="sidebar">
 
-            <h2>HostelEase</h2>
+            <div class="sidebar-header">
+                <h2>HostelEase</h2>
+                <p>Student Portal</p>
+            </div>
 
-            <nav>
-                <a href="../dashboard/dashboard.html">Dashboard</a>
-                <a href="student.html" class="active">Students</a>
-                <a href="../room/room.html">Rooms</a>
-                <a href="../complaint/complaint.html">Complaints</a>
-                <a href="../allocation/allocation.html">Allocation</a>
+            <nav class="sidebar-menu">
+                <button class="menu-item active" data-section="overview">
+                    Overview
+                </button>
+
+                <button class="menu-item" data-section="profile">
+                    My Profile
+                </button>
+
+                <button class="menu-item" data-section="room">
+                    My Room
+                </button>
+
+                <button class="menu-item" data-section="complaints">
+                    Complaints
+                </button>
+
+                <button class="menu-item" data-section="history">
+                    Allocation History
+                </button>
             </nav>
 
-        </aside>
+            <button id="logoutButton" class="logout-btn">
+                Logout
+            </button>
 
+        </aside>
 
         <!-- Main Content -->
         <main class="main-content">
 
-            <!-- Page Header -->
-            <header>
-                <h1>Student Management</h1>
-                <p>Manage hostel student information</p>
+            <header class="topbar">
+                <div>
+                    <h2 id="pageTitle">Overview</h2>
+                    <p>Welcome to your student dashboard</p>
+                </div>
+
+                <div class="student-info">
+                    <span id="studentName">Student</span>
+                </div>
             </header>
 
+            <!-- Overview -->
+            <section id="overview" class="dashboard-section active">
+                <h2>Welcome!</h2>
+                <p>Manage your hostel information from here.</p>
 
-            <!-- Student Actions -->
-            <section class="student-actions">
-
-                <h2>Student List</h2>
-
-                <button id="addStudentBtn">
-                    + Add Student
-                </button>
-
-            </section>
-
-
-            <!-- Student Table -->
-            <section class="table-container">
-
-                <table>
-
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Phone</th>
-                            <th>Course</th>
-                            <th>College</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="studentTableBody">
-
-                        <tr>
-                            <td colspan="7">Loading students...</td>
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
-            </section>
-
-
-            <!-- ================================= -->
-            <!-- ADD / EDIT STUDENT MODAL -->
-            <!-- ================================= -->
-
-            <div id="studentModal" class="modal">
-
-                <div class="modal-content">
-
-                    <div class="modal-header">
-
-                        <h2 id="modalTitle">Add New Student</h2>
-
-                        <button type="button"
-                                id="closeModalBtn"
-                                class="close-btn">
-                            &times;
-                        </button>
-
+                <div class="overview-cards">
+                    <div class="dashboard-card">
+                        <h3>My Room</h3>
+                        <p id="roomNumber">Loading...</p>
                     </div>
 
+                    <div class="dashboard-card">
+                        <h3>My Complaints</h3>
+                        <p id="complaintCount">0</p>
+                    </div>
 
-                    <!-- Student Form -->
-                    <form id="addStudentForm">
+                    <div class="dashboard-card">
+                        <h3>Pending Complaints</h3>
+                        <p id="pendingComplaints">0</p>
+                    </div>
+                </div>
+            </section>
 
-                        <div class="form-group">
+            <!-- Profile -->
+            <section id="profile" class="dashboard-section">
+                <h2>My Profile</h2>
+            </section>
 
-                            <label for="name">Student Name</label>
+            <!-- Room -->
+            <section id="room" class="dashboard-section">
+                <h2>My Room</h2>
+            </section>
 
-                            <input
-                                type="text"
-                                id="name"
-                                name="name"
-                                placeholder="Enter student name"
-                                required>
+            <!-- Complaints -->
 
+            <section id="complaints" class="dashboard-section">
+
+                <div class="complaints-header">
+                    <div>
+                        <h2>My Complaints</h2>
+                        <p>Raise a complaint and track its progress</p>
+                    </div>
+                </div>
+
+                <div class="complaint-form-card">
+
+                    <h3>Submit a New Complaint</h3>
+
+                    <form id="complaintForm">
+
+                        <div class="complaint-form-group">
+                            <label for="complaintTitle">Complaint Title</label>
+                            <input type="text" id="complaintTitle" name="title" placeholder="Enter complaint title"
+                                maxlength="150" required>
                         </div>
 
-
-                        <div class="form-group">
-
-                            <label for="email">Email</label>
-
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                placeholder="Enter email address"
-                                required>
-
+                        <div class="complaint-form-group">
+                            <label for="complaintCategory">Category</label>
+                            <select id="complaintCategory" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="MAINTENANCE">Maintenance</option>
+                                <option value="CLEANLINESS">Cleanliness</option>
+                                <option value="FOOD">Food</option>
+                                <option value="WATER">Water</option>
+                                <option value="ELECTRICITY">Electricity</option>
+                                <option value="OTHER">Other</option>
+                            </select>
                         </div>
 
-
-                        <div class="form-group">
-
-                            <label for="phone">Phone Number</label>
-
-                            <input
-                                type="tel"
-                                id="phone"
-                                name="phone"
-                                placeholder="Enter 10-digit phone number"
-                                pattern="[0-9]{10}"
-                                maxlength="10"
-                                required>
-
+                        <div class="complaint-form-group">
+                            <label for="complaintDescription">Description</label>
+                            <textarea id="complaintDescription" name="description"
+                                placeholder="Describe your complaint..." maxlength="2000" rows="5" required></textarea>
                         </div>
 
-
-                        <div class="form-group">
-
-                            <label for="course">Course</label>
-
-                            <input
-                                type="text"
-                                id="course"
-                                name="course"
-                                placeholder="Enter course"
-                                required>
-
-                        </div>
-
-
-                        <div class="form-group">
-
-                            <label for="college">College</label>
-
-                            <input
-                                type="text"
-                                id="college"
-                                name="college"
-                                placeholder="Enter college name"
-                                required>
-
-                        </div>
-
-
-                        <!-- Form Buttons -->
-                        <div class="form-actions">
-
-                            <button type="submit" id="saveStudentBtn">
-                                Save Student
-                            </button>
-
-                            <button
-                                type="button"
-                                id="cancelModalBtn"
-                                class="cancel-btn">
-                                Cancel
-                            </button>
-
-                        </div>
+                        <button type="submit" class="submit-complaint-btn">
+                            Submit Complaint
+                        </button>
 
                     </form>
 
                 </div>
 
-            </div>
+                <div class="my-complaints-card">
+                    <h3>Complaint History</h3>
 
-
-            <!-- ================================= -->
-            <!-- DELETE CONFIRMATION MODAL -->
-            <!-- ================================= -->
-
-            <div id="deleteModal" class="modal">
-
-                <div class="modal-content delete-modal-content">
-
-                    <div class="modal-header">
-
-                        <h2>Delete Student</h2>
-
-                        <button
-                            type="button"
-                            id="closeDeleteModalBtn"
-                            class="close-btn">
-                            &times;
-                        </button>
-
+                    <div id="myComplaintsList">
+                        <p>Loading complaints...</p>
                     </div>
-
-
-                    <p id="deleteMessage">
-                        Are you sure you want to delete this student?
-                    </p>
-
-
-                    <!-- Delete Confirmation Buttons -->
-                    <div class="form-actions">
-
-                        <button
-                            type="button"
-                            id="confirmDeleteBtn">
-                            Yes, Delete
-                        </button>
-
-                        <button
-                            type="button"
-                            id="cancelDeleteBtn"
-                            class="cancel-btn">
-                            Cancel
-                        </button>
-
-                    </div>
-
                 </div>
 
-            </div>
+            </section>
 
+
+            <!-- Allocation History -->
+            <section id="history" class="dashboard-section">
+
+                <div class="history-header">
+                    <h2>Allocation History</h2>
+                    <p>View your current and previous room allocations</p>
+                </div>
+
+                <div class="allocation-history-card">
+                    <div id="allocationHistoryList">
+                        <p>Loading allocation history...</p>
+                    </div>
+                </div>
+
+            </section>
 
         </main>
 
     </div>
 
-
-    <!-- JavaScript -->
     <script src="student.js"></script>
 
 </body>

@@ -1,18 +1,15 @@
+
 package com.hostelease.hostelease.entity;
 
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Pattern;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.JoinColumn;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
+@Table(name = "students")
 public class Student {
 
     @Id
@@ -20,25 +17,29 @@ public class Student {
     private Long id;
 
     @NotBlank(message = "Student name cannot be blank")
+    @Column(nullable = false)
     private String name;
 
+    @NotBlank(message = "Email cannot be blank")
     @Email(message = "Please enter a valid email")
+    @Column(nullable = false, unique = true)
     private String email;
 
-    @Pattern(regexp = "^[0-9]{10}$", message = "Phone number must contain exactly 10 digits")
+    @NotBlank(message = "Phone number cannot be blank")
+    @Pattern(
+        regexp = "^[0-9]{10}$",
+        message = "Phone number must contain exactly 10 digits"
+    )
+    @Column(nullable = false, length = 10, unique = true)
     private String phone;
 
     @NotBlank(message = "Course cannot be blank")
+    @Column(nullable = false)
     private String course;
 
     @NotBlank(message = "College cannot be blank")
+    @Column(nullable = false)
     private String college;
-
-    @ManyToOne
-    @JoinColumn(name = "room_id")
-
-    @JsonIgnore
-    private Room room;
 
     @OneToOne
     @JoinColumn(name = "user_id", unique = true)
@@ -103,14 +104,6 @@ public class Student {
 
     public void setCollege(String college) {
         this.college = college;
-    }
-
-    public Room getRoom() {
-        return room;
-    }
-
-    public void setRoom(Room room) {
-        this.room = room;
     }
 
     public User getUser() {

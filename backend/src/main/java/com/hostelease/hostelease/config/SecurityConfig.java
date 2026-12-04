@@ -14,8 +14,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -23,120 +22,130 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 public class SecurityConfig {
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+        private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            SecurityContextRepository securityContextRepository) throws Exception {
+        public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+                this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        }
 
-        http
-            .cors(Customizer.withDefaults())
+        @Bean
+        public PasswordEncoder passwordEncoder() {
+                return new BCryptPasswordEncoder();
+        }
 
-            .csrf(Customizer.withDefaults())
+        @Bean
+        public SecurityFilterChain securityFilterChain(
+                        HttpSecurity http) throws Exception {
 
-            .securityContext(context -> context
-                .securityContextRepository(securityContextRepository))
+                http
+                                .cors(Customizer.withDefaults())
 
-            .authorizeHttpRequests(auth -> auth
+                                .csrf(csrf -> csrf.disable())
 
-                // Public endpoints
-                .requestMatchers("/api/auth/register").permitAll()
-                .requestMatchers("/api/auth/login").permitAll()
-                .requestMatchers("/api/auth/csrf").permitAll()
+                                .sessionManagement(session -> session
+                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                // Dashboard - ADMIN only
-                .requestMatchers("/api/dashboard/**").hasRole("ADMIN")
+                                .authorizeHttpRequests(auth -> auth
 
-                // Student management - ADMIN only
-                .requestMatchers("/api/students/**").hasRole("ADMIN")
+                                                // Public endpoints
+                                                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                                                .requestMatchers("/api/auth/register").permitAll()
+                                                .requestMatchers("/api/auth/login").permitAll()
 
-                // Room management - ADMIN only
-                .requestMatchers("/api/rooms/**").hasRole("ADMIN")
+                                                // Admin dashboard
+                                                .requestMatchers("/api/dashboard/**").hasRole("ADMIN")
 
-                // Students and admins can view their own complaints
-                .requestMatchers(HttpMethod.GET, "/api/complaints/my").authenticated()
+                                                // Student dashboard
+                                                .requestMatchers("/api/student/dashboard/**").hasRole("STUDENT")
 
-                // Only STUDENT can submit complaints through /my
-                .requestMatchers(HttpMethod.POST, "/api/complaints/my").hasRole("STUDENT")
+                                                // Student profile
+                                                .requestMatchers("/api/students/me").hasRole("STUDENT")
+                                                .requestMatchers("/api/students/**").hasRole("ADMIN")
 
-                // Only ADMIN can view all complaints
-                .requestMatchers(HttpMethod.GET, "/api/complaints").hasRole("ADMIN")
+                                                // Room management
+                                                .requestMatchers("/api/rooms/**").hasRole("ADMIN")
 
-                // Only ADMIN can view a complaint by ID
-                .requestMatchers(HttpMethod.GET, "/api/complaints/*").hasRole("ADMIN")
+                                                // Complaint Management
 
-                // Only ADMIN can use the existing student-ID complaint endpoint
-                .requestMatchers(HttpMethod.POST, "/api/complaints/student/*").hasRole("ADMIN")
+                                                // Student: Submit and view own complaints
+                                                .requestMatchers(HttpMethod.GET, "/api/complaints/my")
+                                                .hasRole("STUDENT")
+                                                .requestMatchers(HttpMethod.POST, "/api/complaints/my")
+                                                .hasRole("STUDENT")
 
-                // Only ADMIN can update complaints
-                .requestMatchers(HttpMethod.PUT, "/api/complaints/*").hasRole("ADMIN")
+                                                // Admin: View and manage complaints
+                                                .requestMatchers(HttpMethod.GET, "/api/complaints").hasRole("ADMIN")
+                                                .requestMatchers(HttpMethod.GET, "/api/complaints/*").hasRole("ADMIN")
+                                                .requestMatchers(HttpMethod.PUT, "/api/complaints/*").hasRole("ADMIN")
+                                                .requestMatchers(HttpMethod.PATCH, "/api/complaints/*/status")
+                                                .hasRole("ADMIN")
+                                                .requestMatchers(HttpMethod.DELETE, "/api/complaints/*").hasRole("ADMIN")
 
-                // Only ADMIN can update complaint status
-                .requestMatchers(HttpMethod.PATCH, "/api/complaints/*/status").hasRole("ADMIN")
+                                                // Room allocation
+                                                // Student: View only their own allocation information
+                                                .requestMatchers(HttpMethod.GET,
+                                                                "/api/room-allocations/my",
+                                                                "/api/room-allocations/my/**")
+                                                .hasRole("STUDENT")
 
-                // Only ADMIN can delete complaints
-                .requestMatchers(HttpMethod.DELETE, "/api/complaints/*").hasRole("ADMIN")
+                                                // Admin: Allocate and vacate rooms
+                                                .requestMatchers(HttpMethod.POST, "/api/room-allocations/**")
+                                                .hasRole("ADMIN")
+                                                .requestMatchers(HttpMethod.PATCH, "/api/room-allocations/**")
+                                                .hasRole("ADMIN")
 
-                // Allocation - ADMIN only
-                .requestMatchers("/api/allocations/**").hasRole("ADMIN")
+                                                // Admin: View room and student allocation records
+                                                .requestMatchers(HttpMethod.GET, "/api/room-allocations/room/**")
+                                                .hasRole("ADMIN")
+                                                .requestMatchers(HttpMethod.GET, "/api/room-allocations/student/**")
+                                                .hasRole("ADMIN")
 
-                // All other requests require authentication
-                .anyRequest().authenticated()
-            )
+                                                // Student: View own allocation history and current allocation
+                                                .requestMatchers(HttpMethod.GET, "/api/room-allocations/student/**")
+                                                .hasRole("STUDENT")
 
-            .formLogin(form -> form.disable())
+                                                // All other endpoints require authentication
+                                                .anyRequest().authenticated())
 
-            .httpBasic(basic -> basic.disable())
+                                .formLogin(form -> form.disable())
+                                .httpBasic(basic -> basic.disable())
 
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                                .addFilterBefore(
+                                                jwtAuthenticationFilter,
+                                                UsernamePasswordAuthenticationFilter.class)
 
-            .logout(logout -> logout
-                .logoutUrl("/api/auth/logout")
-                .invalidateHttpSession(true)
-                .clearAuthentication(true)
-                .deleteCookies("JSESSIONID"));
+                                .logout(logout -> logout.disable());
 
-        return http.build();
-    }
+                return http.build();
+        }
 
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+        @Bean
+        public CorsConfigurationSource corsConfigurationSource() {
 
-        CorsConfiguration configuration = new CorsConfiguration();
+                CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-            List.of("http://127.0.0.1:5500"));
+                configuration.setAllowedOrigins(
+                                List.of("http://127.0.0.1:5500"));
 
-        configuration.setAllowedMethods(
-            List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+                configuration.setAllowedMethods(
+                                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 
-        configuration.setAllowedHeaders(
-            List.of("Content-Type", "X-CSRF-TOKEN"));
+                configuration.setAllowedHeaders(
+                                List.of("Content-Type", "Authorization"));
 
-        configuration.setAllowCredentials(true);
+                configuration.setAllowCredentials(false);
 
-        UrlBasedCorsConfigurationSource source =
-            new UrlBasedCorsConfigurationSource();
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
-        source.registerCorsConfiguration("/**", configuration);
+                source.registerCorsConfiguration("/**", configuration);
 
-        return source;
-    }
+                return source;
+        }
 
-    @Bean
-    public AuthenticationManager authenticationManager(
-            AuthenticationConfiguration configuration) throws Exception {
+        @Bean
+        public AuthenticationManager authenticationManager(
+                        AuthenticationConfiguration configuration) throws Exception {
 
-        return configuration.getAuthenticationManager();
-    }
-
-    @Bean
-    public SecurityContextRepository securityContextRepository() {
-        return new HttpSessionSecurityContextRepository();
-    }
+                return configuration.getAuthenticationManager();
+        }
 }

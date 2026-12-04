@@ -1,11 +1,19 @@
+
 package com.hostelease.hostelease.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import com.hostelease.hostelease.entity.Complaint;
 import java.util.List;
 
-public interface ComplaintRepository
-        extends JpaRepository<Complaint, Long> {
+import org.springframework.data.jpa.repository.JpaRepository;
 
-    List<Complaint> findByStudentId(Long studentId);
+import com.hostelease.hostelease.entity.Complaint;
+
+public interface ComplaintRepository extends JpaRepository<Complaint, Long> {
+
+    List<Complaint> findByStudent_Id(Long studentId);
+
+    boolean existsByStudent_Id(Long studentId);
+
+    long countByStudent_Id(Long studentId);
+
+    long countByStudent_IdAndStatus(Long studentId, String status);
 }

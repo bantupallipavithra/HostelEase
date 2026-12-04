@@ -1,35 +1,53 @@
 
-/* General Reset */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f6f9;
-    color: #333;
+    background: #f4f8ff;
+    color: #173563;
 }
 
-/* Main Container */
-.container {
+/* Dashboard Layout */
+
+.dashboard-container {
     display: flex;
     min-height: 100vh;
 }
 
 /* Sidebar */
+
 .sidebar {
     width: 250px;
-    background-color: #1e293b;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #0875ff, #0754bd);
     color: white;
-    padding: 25px 20px;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
 }
 
 .sidebar h2 {
-    margin-bottom: 35px;
-    text-align: center;
-    color: #38bdf8;
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 40px;
+}
+
+.admin-label {
+    margin-bottom: 15px;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: #dbeafe;
 }
 
 .sidebar nav {
@@ -40,91 +58,1238 @@ body {
 
 .sidebar nav a {
     text-decoration: none;
-    color: #cbd5e1;
-    padding: 13px;
-    border-radius: 8px;
+    color: #eaf3ff;
+    padding: 13px 15px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 500;
     transition: 0.3s;
 }
 
 .sidebar nav a:hover,
 .sidebar nav a.active {
-    background-color: #334155;
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+#logoutButton {
+    margin-top: auto;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.18);
     color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 /* Main Content */
+
 .main-content {
     flex: 1;
+    min-width: 0;
     padding: 35px;
 }
 
-header {
+.main-content h1 {
+    font-size: 30px;
+    font-weight: 800;
+    color: #173563;
     margin-bottom: 30px;
 }
 
-header h1 {
-    font-size: 30px;
-    margin-bottom: 8px;
-    color: #1e293b;
+.main-content section {
+    margin-bottom: 40px;
 }
 
-header p {
-    color: #64748b;
+.main-content section h2 {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #174477;
 }
 
-/* Dashboard Cards */
-.dashboard-cards {
+/* Dashboard Statistics */
+
+.stats-container {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 22px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
 }
 
-.card {
-    background-color: white;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-    border-left: 5px solid #38bdf8;
-    transition: transform 0.3s;
+.stat-card {
+    background: #ffffff;
+    padding: 25px 22px;
+    border-radius: 14px;
+    border: 1px solid #e0ebfb;
+    box-shadow: 0 5px 16px rgba(35, 95, 180, 0.06);
+    transition: 0.3s;
 }
 
-.card:hover {
-    transform: translateY(-5px);
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 22px rgba(35, 95, 180, 0.1);
 }
 
-.card h3 {
-    font-size: 16px;
+.stat-card h3 {
+    font-size: 14px;
+    font-weight: 600;
     color: #64748b;
-    margin-bottom: 15px;
+    margin-bottom: 12px;
 }
 
-.card p {
+.stat-card p {
     font-size: 30px;
-    font-weight: bold;
-    color: #1e293b;
+    font-weight: 800;
+    color: #0875ff;
+}
+
+/* Content Containers */
+
+#studentsContent,
+#roomsContent,
+#allocationsContent,
+#complaintsContent {
+    background: #ffffff;
+    min-height: 100px;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid #e0ebfb;
+    box-shadow: 0 5px 16px rgba(35, 95, 180, 0.06);
+}
+
+/* Student Management Table */
+
+#studentsContent,
+#roomsContent {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: #ffffff;
+}
+
+.data-table th,
+.data-table td {
+    padding: 15px 10px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid #e5eaf2;
+    font-size: 13px;
+}
+
+.data-table thead {
+    background: #eaf3ff;
+}
+
+.data-table th {
+    color: #174477;
+    font-weight: 700;
+}
+
+.data-table td {
+    color: #475569;
+    overflow-wrap: break-word;
+}
+
+.data-table tbody tr:hover {
+    background: #f5f9ff;
+}
+
+/* Student Table Column Widths */
+
+#studentsContent .data-table th:nth-child(1),
+#studentsContent .data-table td:nth-child(1) {
+    width: 5%;
+}
+
+#studentsContent .data-table th:nth-child(2),
+#studentsContent .data-table td:nth-child(2) {
+    width: 14%;
+}
+
+#studentsContent .data-table th:nth-child(3),
+#studentsContent .data-table td:nth-child(3) {
+    width: 19%;
+}
+
+#studentsContent .data-table th:nth-child(4),
+#studentsContent .data-table td:nth-child(4) {
+    width: 14%;
+}
+
+#studentsContent .data-table th:nth-child(5),
+#studentsContent .data-table td:nth-child(5) {
+    width: 10%;
+}
+
+#studentsContent .data-table th:nth-child(6),
+#studentsContent .data-table td:nth-child(6) {
+    width: 15%;
+}
+
+#studentsContent .data-table th:nth-child(7),
+#studentsContent .data-table td:nth-child(7) {
+    width: 23%;
+}
+
+#studentsContent .data-table td:nth-child(7) {
+    white-space: nowrap;
+}
+
+/* Student Action Buttons */
+
+.edit-btn,
+.deactivate-btn {
+    display: inline-block;
+    padding: 8px 11px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 2px;
+    white-space: nowrap;
+    transition: 0.2s;
+}
+
+.edit-btn {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.edit-btn:hover {
+    background: #1d4ed8;
+}
+
+.deactivate-btn {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.deactivate-btn:hover {
+    background: #b91c1c;
+}
+
+/* Rooms Management */
+
+.rooms-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.rooms-header h3 {
+    color: #174477;
+    font-size: 17px;
+}
+
+.add-room-btn {
+    background: #0875ff;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.add-room-btn:hover {
+    background: #0754bd;
+}
+
+#roomsContent .data-table {
+    min-width: 850px;
+}
+
+#roomsContent .data-table th,
+#roomsContent .data-table td {
+    width: auto;
+    white-space: nowrap;
+}
+
+#roomsContent .data-table td:last-child {
+    white-space: normal;
+    min-width: 210px;
+}
+
+/* Room Status */
+
+.room-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-available {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-full {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.status-maintenance {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+/* Room Action Buttons */
+
+.room-edit-btn,
+.room-delete-btn,
+.room-maintenance-btn,
+.room-restore-btn {
+    padding: 7px 10px;
+    margin: 3px;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.room-edit-btn {
+    background: #2563eb;
+}
+
+.room-delete-btn {
+    background: #dc2626;
+}
+
+.room-maintenance-btn {
+    background: #d97706;
+}
+
+.room-restore-btn {
+    background: #16a34a;
+}
+
+.room-edit-btn:hover {
+    background: #1d4ed8;
+}
+
+.room-delete-btn:hover {
+    background: #b91c1c;
+}
+
+.room-maintenance-btn:hover {
+    background: #b45309;
+}
+
+.room-restore-btn:hover {
+    background: #15803d;
+}
+
+/* Room Form Modal */
+
+.room-modal {
+    background: #ffffff;
+    width: 100%;
+    max-width: 460px;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+}
+
+.room-modal h2 {
+    color: #174477;
+    margin-bottom: 22px;
+    font-size: 22px;
+}
+
+.room-form-group {
+    margin-bottom: 17px;
+}
+
+.room-form-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.room-form-group input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+}
+
+.room-form-group input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.room-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.save-room-btn,
+.cancel-room-btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.save-room-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.cancel-room-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.save-room-btn:hover {
+    background: #1d4ed8;
+}
+
+/* Edit Student Modal */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 35, 65, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+    overflow-y: auto;
+}
+
+.edit-modal {
+    background: #ffffff;
+    width: 100%;
+    max-width: 480px;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+}
+
+.edit-modal h2 {
+    color: #174477;
+    margin-bottom: 22px;
+    font-size: 22px;
+}
+
+.edit-form-group {
+    margin-bottom: 16px;
+}
+
+.edit-form-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.edit-form-group input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+}
+
+.edit-form-group input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.edit-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.save-edit-btn,
+.cancel-edit-btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.save-edit-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.cancel-edit-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.save-edit-btn:hover {
+    background: #1d4ed8;
+}
+
+/* Delete Confirmation Modal */
+
+.deactivate-modal {
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+    text-align: center;
+}
+
+.deactivate-modal h2 {
+    color: #dc2626;
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+.deactivate-modal p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.deactivate-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.confirm-deactivate-btn,
+.cancel-deactivate-btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.confirm-deactivate-btn {
+    background: #dc2626;
+    color: white;
+}
+
+.confirm-deactivate-btn:hover {
+    background: #b91c1c;
+}
+
+.cancel-deactivate-btn {
+    background: #e2e8f0;
+    color: #334155;
 }
 
 /* Responsive Design */
-@media (max-width: 900px) {
-    .dashboard-cards {
-        grid-template-columns: repeat(2, 1fr);
+
+@media (max-width: 1100px) {
+    .stats-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 600px) {
-    .container {
+@media (max-width: 768px) {
+    .dashboard-container {
         flex-direction: column;
     }
 
     .sidebar {
         width: 100%;
-    }
-
-    .main-content {
+        min-height: auto;
         padding: 20px;
     }
 
-    .dashboard-cards {
+    .sidebar h2 {
+        margin-bottom: 20px;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    #logoutButton {
+        margin-top: 20px;
+    }
+
+    .main-content {
+        padding: 22px;
+    }
+
+    .main-content h1 {
+        font-size: 25px;
+    }
+
+    .stats-container {
         grid-template-columns: 1fr;
     }
+}
+
+@media (max-width: 480px) {
+    .main-content {
+        padding: 15px;
+    }
+
+    #studentsContent,
+    #roomsContent,
+    #allocationsContent,
+    #complaintsContent {
+        padding: 12px;
+    }
+
+    .room-modal,
+    .edit-modal {
+        padding: 20px;
+    }
+}
+.room-success-message {
+    background: #e8f8ef;
+    color: #16834a;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+/* =====================================
+   COMPLAINT MANAGEMENT
+===================================== */
+
+#complaintsContent {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.complaints-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.complaints-header h3 {
+    color: #174477;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+#complaintsContent .data-table {
+    min-width: 1100px;
+    table-layout: auto;
+}
+
+#complaintsContent .data-table th,
+#complaintsContent .data-table td {
+    padding: 14px 12px;
+    white-space: nowrap;
+}
+
+#complaintsContent .data-table td:nth-child(3) {
+    white-space: normal;
+    min-width: 160px;
+}
+
+/* Complaint Status Labels */
+
+#complaintsContent .status-available,
+#complaintsContent .status-full,
+#complaintsContent .status-maintenance,
+#complaintsContent .status-pending {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+#complaintsContent .status-pending {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+/* Complaint Action Buttons */
+
+#complaintsContent button[data-complaint-action] {
+    display: inline-block;
+    padding: 8px 12px;
+    margin: 3px 2px;
+    border: none;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+/* View Button */
+
+#complaintsContent button[data-complaint-action="view"] {
+    background: #2563eb;
+}
+
+#complaintsContent button[data-complaint-action="view"]:hover {
+    background: #1d4ed8;
+}
+
+/* Edit Button */
+
+#complaintsContent button[data-complaint-action="edit"] {
+    background: #d97706;
+}
+
+#complaintsContent button[data-complaint-action="edit"]:hover {
+    background: #b45309;
+}
+
+/* Update Status Button */
+
+#complaintsContent button[data-complaint-action="status"] {
+    background: #16a34a;
+}
+
+#complaintsContent button[data-complaint-action="status"]:hover {
+    background: #15803d;
+}
+
+/* Complaint Details */
+
+#complaintsContent .room-modal p {
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+#complaintsContent .room-modal strong {
+    color: #174477;
+}
+
+/* Complaint Form Fields */
+
+#complaintsContent .room-modal label {
+    display: block;
+    margin: 13px 0 7px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#complaintsContent .room-modal input,
+#complaintsContent .room-modal textarea,
+#complaintsContent .room-modal select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 13px;
+    outline: none;
+}
+
+#complaintsContent .room-modal textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+#complaintsContent .room-modal input:focus,
+#complaintsContent .room-modal textarea:focus,
+#complaintsContent .room-modal select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* =====================================
+   COMPLAINT MODAL DESIGN
+===================================== */
+
+.complaint-modal {
+    background: #ffffff;
+    width: 550px;
+    max-width: 92%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+    animation: complaintModalOpen 0.25s ease;
+}
+
+@keyframes complaintModalOpen {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.complaint-modal h2 {
+    color: #174477;
+    font-size: 21px;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.complaint-modal p {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 13px;
+    overflow-wrap: anywhere;
+}
+
+.complaint-modal strong {
+    color: #174477;
+}
+
+.complaint-modal label {
+    display: block;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 16px 0 7px;
+}
+
+.complaint-modal input,
+.complaint-modal textarea,
+.complaint-modal select {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #334155;
+    outline: none;
+    background: #fff;
+}
+
+.complaint-modal textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.complaint-modal input:focus,
+.complaint-modal textarea:focus,
+.complaint-modal select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.complaint-modal .room-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.complaint-modal button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.complaint-modal .cancel-room-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.complaint-modal .save-room-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.complaint-modal .save-room-btn:hover {
+    background: #1d4ed8;
+}
+
+.complaint-modal .cancel-room-btn:hover {
+    background: #cbd5e1;
+}
+
+@media (max-width: 600px) {
+    .complaint-modal {
+        padding: 20px;
+    }
+
+    .complaint-modal .room-modal-actions {
+        flex-wrap: wrap;
+    }
+}
+
+/* EDIT AND UPDATE STATUS MODAL */
+
+.complaint-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.complaint-modal .room-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.complaint-modal .room-modal-actions button {
+    min-width: 110px;
+    padding: 12px 18px;
+}
+
+.complaint-modal #complaintStatus {
+    margin-top: 8px;
+    min-height: 44px;
+}
+
+.complaint-modal #complaintEditForm input,
+.complaint-modal #complaintEditForm textarea {
+    margin-bottom: 10px;
+}
+
+/* =====================================
+   COMPLAINT EDIT FORM ALIGNMENT
+===================================== */
+
+.complaint-modal form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.complaint-modal form label {
+    width: 100%;
+    margin: 12px 0 7px;
+    text-align: left;
+}
+
+.complaint-modal form input,
+.complaint-modal form textarea,
+.complaint-modal form select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.complaint-modal form textarea {
+    min-height: 130px;
+}
+
+/* UPDATE STATUS ALIGNMENT */
+
+.complaint-modal > #complaintStatus {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 10px;
+}
+
+/* BUTTON ALIGNMENT */
+
+.complaint-modal .room-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 25px;
+}
+
+.complaint-modal .room-modal-actions button {
+    min-width: 115px;
+    height: 42px;
+    margin: 0;
+}
+
+@media (max-width: 500px) {
+    .complaint-modal .room-modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .complaint-modal .room-modal-actions button {
+        width: 100%;
+    }
+}
+
+/* Allocation Header */
+.allocations-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.allocations-header h3 {
+    font-size: 22px;
+    color: #1e293b;
+    margin-bottom: 5px;
+}
+
+.allocations-header p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* Allocate Room Button */
+.allocate-room-btn {
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2);
+    transition: 0.2s ease;
+}
+
+.allocate-room-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(79, 70, 229, 0.3);
+}
+
+.allocate-room-btn span {
+    font-size: 21px;
+    line-height: 16px;
+}
+
+/* Allocation Modal */
+.allocation-modal {
+    background: white;
+    width: 450px;
+    max-width: 92%;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+}
+
+.allocation-modal h2 {
+    font-size: 22px;
+    color: #1e293b;
+    margin-bottom: 25px;
+}
+
+.allocation-form-group {
+    margin-bottom: 20px;
+}
+
+.allocation-form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 9px;
+}
+
+.allocation-form-group select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #f8fafc;
+    color: #334155;
+    outline: none;
+}
+
+.allocation-form-group select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+/* Modal Actions */
+.allocation-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.allocation-modal-actions button {
+    padding: 11px 19px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.allocation-cancel-btn {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+.allocation-save-btn {
+    background: #4f46e5;
+    color: white;
+    border: none;
+}
+
+.allocation-save-btn:hover {
+    background: #4338ca;
+}
+
+.allocation-save-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+/* Vacate Button */
+.vacate-allocation-btn {
+    background: #fff1f2;
+    color: #e11d48;
+    border: 1px solid #fecdd3;
+    padding: 8px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.vacate-allocation-btn:hover {
+    background: #e11d48;
+    color: white;
+    border-color: #e11d48;
+    transform: translateY(-1px);
+}
+/* Confirmation Modal */
+.confirm-modal {
+    background: white;
+    width: 400px;
+    max-width: 92%;
+    padding: 30px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+    animation: confirmPopup 0.2s ease;
+}
+
+.confirm-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: #fff1f2;
+    color: #e11d48;
+    font-size: 27px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.confirm-modal h3 {
+    color: #1e293b;
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.confirm-modal p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.confirm-actions button {
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.confirm-cancel-btn {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+.confirm-yes-btn {
+    background: #e11d48;
+    color: white;
+    border: none;
+}
+
+.confirm-yes-btn:hover {
+    background: #be123c;
+}
+
+@keyframes confirmPopup {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+/* Delete Complaint Button */
+.delete-complaint-btn {
+    background-color: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.delete-complaint-btn:hover {
+    background-color: #dc2626;
+    color: #ffffff;
 }

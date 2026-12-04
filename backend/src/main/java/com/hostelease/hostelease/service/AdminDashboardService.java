@@ -1,21 +1,22 @@
+
 package com.hostelease.hostelease.service;
 
 import org.springframework.stereotype.Service;
 
+import com.hostelease.hostelease.dto.AdminDashboardResponse;
+import com.hostelease.hostelease.entity.Room;
 import com.hostelease.hostelease.repository.StudentRepository;
 import com.hostelease.hostelease.repository.RoomRepository;
-import com.hostelease.hostelease.dto.DashboardResponse;
-import com.hostelease.hostelease.entity.Room;
 import com.hostelease.hostelease.repository.ComplaintRepository;
 
 @Service
-public class DashboardService {
+public class AdminDashboardService {
 
     private final StudentRepository studentRepository;
     private final RoomRepository roomRepository;
     private final ComplaintRepository complaintRepository;
 
-    public DashboardService(
+    public AdminDashboardService(
             StudentRepository studentRepository,
             RoomRepository roomRepository,
             ComplaintRepository complaintRepository) {
@@ -34,7 +35,6 @@ public class DashboardService {
     }
 
     public int getTotalOccupiedBeds() {
-
         return roomRepository.findAll()
                 .stream()
                 .mapToInt(Room::getOccupiedBeds)
@@ -42,7 +42,6 @@ public class DashboardService {
     }
 
     public int getTotalAvailableBeds() {
-
         return roomRepository.findAll()
                 .stream()
                 .mapToInt(Room::getAvailableBeds)
@@ -50,7 +49,6 @@ public class DashboardService {
     }
 
     public long getFullRooms() {
-
         return roomRepository.findAll()
                 .stream()
                 .filter(room -> room.getOccupiedBeds() == room.getCapacity())
@@ -58,37 +56,31 @@ public class DashboardService {
     }
 
     public long getPendingComplaints() {
-
         return complaintRepository.findAll()
                 .stream()
-                .filter(complaint -> complaint.getStatus().equals("PENDING"))
+                .filter(complaint -> "PENDING".equals(complaint.getStatus()))
                 .count();
     }
 
     public long getResolvedComplaints() {
-
         return complaintRepository.findAll()
                 .stream()
-                .filter(complaint -> complaint.getStatus().equals("RESOLVED"))
+                .filter(complaint -> "RESOLVED".equals(complaint.getStatus()))
                 .count();
     }
 
-    public DashboardResponse getDashboardData() {
+    public AdminDashboardResponse getDashboardData() {
 
-        DashboardResponse response = new DashboardResponse();
+        AdminDashboardResponse response = new AdminDashboardResponse();
 
         response.setTotalStudents(getTotalStudents());
         response.setTotalRooms(getTotalRooms());
-
         response.setTotalOccupiedBeds(getTotalOccupiedBeds());
         response.setTotalAvailableBeds(getTotalAvailableBeds());
-
         response.setFullRooms(getFullRooms());
-
         response.setPendingComplaints(getPendingComplaints());
         response.setResolvedComplaints(getResolvedComplaints());
 
         return response;
     }
-
 }

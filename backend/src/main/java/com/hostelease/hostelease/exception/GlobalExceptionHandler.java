@@ -35,7 +35,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidRoomDataException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public String handleInvalidRoomDataException(
-            RoomAllocationException ex) {
+            InvalidRoomDataException ex) {
         return ex.getMessage();
     }
 
@@ -51,6 +51,12 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public String handleInvalidComplaintStatusException(
             InvalidComplaintStatusException ex) {
+        return ex.getMessage();
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public String handleIllegalStateException(IllegalStateException ex) {
         return ex.getMessage();
     }
 }

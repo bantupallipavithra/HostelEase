@@ -1,3 +1,4 @@
+
 package com.hostelease.hostelease.controller;
 
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -5,22 +6,22 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.hostelease.hostelease.dto.DashboardResponse;
-import com.hostelease.hostelease.service.DashboardService;
+import com.hostelease.hostelease.dto.AdminDashboardResponse;
+import com.hostelease.hostelease.service.AdminDashboardService;
 
 @RestController
 @RequestMapping("/api/dashboard")
 @CrossOrigin(origins = "http://127.0.0.1:5500")
-public class DashboardController {
+public class AdminDashboardController {
 
-    private final DashboardService dashboardService;
+    private final AdminDashboardService dashboardService;
 
-    public DashboardController(DashboardService dashboardService) {
+    public AdminDashboardController(AdminDashboardService dashboardService) {
         this.dashboardService = dashboardService;
     }
 
     @GetMapping
-    public DashboardResponse getDashboardData() {
+    public AdminDashboardResponse getDashboardData() {
         return dashboardService.getDashboardData();
     }
 }

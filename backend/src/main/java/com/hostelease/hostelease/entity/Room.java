@@ -1,13 +1,12 @@
+
 package com.hostelease.hostelease.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
 @Entity
+@Table(name = "rooms")
 public class Room {
 
     @Id
@@ -15,28 +14,25 @@ public class Room {
     private Long id;
 
     @NotBlank(message = "Room number cannot be blank")
+    @Column(nullable = false, unique = true)
     private String roomNumber;
 
+    @Min(value = 0, message = "Floor cannot be negative")
+    @Column(nullable = false)
     private int floor;
 
     @Min(value = 1, message = "Capacity must be at least 1")
+    @Column(nullable = false)
     private int capacity;
 
     @Min(value = 0, message = "Occupied beds cannot be negative")
-    private int occupiedBeds;
-    
-    private String status;
+    @Column(nullable = false)
+    private int occupiedBeds = 0;
+
+    @Column(nullable = false)
+    private String status = "AVAILABLE";
 
     public Room() {
-    }
-
-    public Room(String roomNumber, int floor, int capacity,
-                int occupiedBeds, String status) {
-        this.roomNumber = roomNumber;
-        this.floor = floor;
-        this.capacity = capacity;
-        this.occupiedBeds = occupiedBeds;
-        this.status = status;
     }
 
     public Long getId() {
@@ -86,8 +82,8 @@ public class Room {
     public void setStatus(String status) {
         this.status = status;
     }
-    public int getAvailableBeds() {
-    return capacity - occupiedBeds;
-    }
 
+    public int getAvailableBeds() {
+        return capacity - occupiedBeds;
+    }
 }

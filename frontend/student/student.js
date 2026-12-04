@@ -1,392 +1,508 @@
 
-// Backend API URL
-const API_URL = "http://localhost:8080/api/students";
+// Sidebar Navigation
+const menuItems = document.querySelectorAll(".menu-item");
+const sections = document.querySelectorAll(".dashboard-section");
+const pageTitle = document.getElementById("pageTitle");
 
-// Store the ID of the student being edited
-let editingStudentId = null;
+menuItems.forEach(item => {
 
-// Store the ID of the student selected for deletion
-let deletingStudentId = null;
+    item.addEventListener("click", () => {
 
-// ========================================
-// LOAD ALL STUDENTS
-// ========================================
+        // Remove active class from all menu items
+        menuItems.forEach(menu => {
+            menu.classList.remove("active");
+        });
 
-async function loadStudents() {
+        // Hide all sections
+        sections.forEach(section => {
+            section.classList.remove("active");
+        });
 
-    try {
+        // Activate selected menu
+        item.classList.add("active");
 
-        const response = await fetch(API_URL);
+        // Show selected section
+        const sectionId = item.dataset.section;
 
-        if (!response.ok) {
-            throw new Error("Failed to fetch students");
-        }
+        document.getElementById(sectionId).classList.add("active");
 
-        const students = await response.json();
-
-        displayStudents(students);
-
-    } catch (error) {
-
-        console.error("Student Error:", error);
-
-        document.getElementById("studentTableBody").innerHTML =
-            `<tr><td colspan="7">Unable to load students. Please check the backend.</td></tr>`;
-
-    }
-}
-
-
-// ========================================
-// DISPLAY STUDENTS IN TABLE
-// ========================================
-
-function displayStudents(students) {
-
-    const tableBody = document.getElementById("studentTableBody");
-
-    tableBody.innerHTML = "";
-
-    if (students.length === 0) {
-
-        tableBody.innerHTML =
-            `<tr><td colspan="7">No students found</td></tr>`;
-
-        return;
-    }
-
-    students.forEach(student => {
-
-        const row = document.createElement("tr");
-
-        row.innerHTML = `
-            <td>${student.id}</td>
-            <td>${student.name}</td>
-            <td>${student.email}</td>
-            <td>${student.phone}</td>
-            <td>${student.course}</td>
-            <td>${student.college}</td>
-            <td>
-                <button onclick="editStudent(${student.id})">Edit</button>
-                <button onclick="deleteStudent(${student.id})">Delete</button>
-            </td>
-        `;
-
-        tableBody.appendChild(row);
-
+        // Update page title
+        pageTitle.textContent = item.textContent.trim();
     });
 
-}
-
-
-// ========================================
-// GET MODAL ELEMENTS
-// ========================================
-
-const studentModal = document.getElementById("studentModal");
-
-const addStudentBtn = document.getElementById("addStudentBtn");
-
-const closeModalBtn = document.getElementById("closeModalBtn");
-
-const cancelModalBtn = document.getElementById("cancelModalBtn");
-
-const addStudentForm = document.getElementById("addStudentForm");
-
-// Delete Modal Elements
-const deleteModal = document.getElementById("deleteModal");
-
-const closeDeleteModalBtn = document.getElementById("closeDeleteModalBtn");
-
-const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
-
-const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
-
-
-// ========================================
-// OPEN ADD STUDENT MODAL
-// ========================================
-
-addStudentBtn.addEventListener("click", function () {
-
-    // Reset editing mode
-    editingStudentId = null;
-
-    addStudentForm.reset();
-
-    document.getElementById("modalTitle").textContent = "Add New Student";
-
-    document.getElementById("saveStudentBtn").textContent = "Save Student";
-
-    studentModal.style.display = "flex";
-
 });
 
+// Logout
+document.getElementById("logoutButton").addEventListener("click", () => {
 
-// ========================================
-// CLOSE MODAL
-// ========================================
+    localStorage.clear();
 
-function closeStudentModal() {
-
-    studentModal.style.display = "none";
-
-    addStudentForm.reset();
-
-    editingStudentId = null;
-
-    document.getElementById("modalTitle").textContent = "Add New Student";
-
-    document.getElementById("saveStudentBtn").textContent = "Save Student";
-
-}
-
-
-// Close using X button
-closeModalBtn.addEventListener("click", closeStudentModal);
-
-
-// Close using Cancel button
-cancelModalBtn.addEventListener("click", closeStudentModal);
-
-
-// Close when clicking outside
-studentModal.addEventListener("click", function (event) {
-
-    if (event.target === studentModal) {
-        closeStudentModal();
-    }
+    window.location.href = "../login/login.html";
 
 });
+const API_URL = "http://localhost:8080/api";
+const token = localStorage.getItem("token");
 
+let currentStudent = null;
 
-// ========================================
-// EDIT STUDENT
-// ========================================
+// Escape HTML to safely display text
 
-async function editStudent(studentId) {
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
 
+async function loadStudentProfile() {
     try {
-
-        // Fetch student details by ID
-        const response = await fetch(`${API_URL}/${studentId}`);
+        const response = await fetch(`${API_URL}/students/me`, {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
 
         if (!response.ok) {
-            throw new Error("Failed to fetch student details");
+            throw new Error("Unable to load student profile");
         }
 
-        const student = await response.json();
+        currentStudent = await response.json();
 
-        // Store the selected student ID
-        editingStudentId = studentId;
-
-        // Fill existing student details
-        document.getElementById("name").value = student.name;
-
-        document.getElementById("email").value = student.email;
-
-        document.getElementById("phone").value = student.phone;
-
-        document.getElementById("course").value = student.course;
-
-        document.getElementById("college").value = student.college;
-
-        // Update modal title
-        document.getElementById("modalTitle").textContent = "Edit Student";
-
-        // Update button text
-        document.getElementById("saveStudentBtn").textContent = "Update Student";
-
-        // Open modal
-        studentModal.style.display = "flex";
-
+document.getElementById("studentName").textContent =
+    currentStudent.name;
+  
+displayStudentProfile();     
     } catch (error) {
-
-        console.error("Edit Student Error:", error);
-
-        alert("Unable to load student details: " + error.message);
-
+        console.error("Profile Error:", error);
     }
+}
+function displayStudentProfile() {
 
+    const profileSection = document.getElementById("profile");
+
+    profileSection.innerHTML = `
+        <h2>My Profile</h2>
+
+        <div class="profile-card">
+
+            <div class="profile-detail">
+                <label>Full Name</label>
+                <p id="profileName"></p>
+            </div>
+
+            <div class="profile-detail">
+                <label>Email Address</label>
+                <p id="profileEmail"></p>
+            </div>
+
+            <div class="profile-detail">
+                <label>Phone Number</label>
+                <p id="profilePhone"></p>
+            </div>
+
+            <div class="profile-detail">
+                <label>Course</label>
+                <p id="profileCourse"></p>
+            </div>
+
+            <div class="profile-detail">
+                <label>College</label>
+                <p id="profileCollege"></p>
+            </div>
+
+        </div>
+    `;
+
+    document.getElementById("profileName").textContent =
+        currentStudent.name || "-";
+
+    document.getElementById("profileEmail").textContent =
+        currentStudent.email || "-";
+
+    document.getElementById("profilePhone").textContent =
+        currentStudent.phone || "-";
+
+    document.getElementById("profileCourse").textContent =
+        currentStudent.course || "-";
+
+    document.getElementById("profileCollege").textContent =
+        currentStudent.college || "-";
 }
 
 
-// ========================================
-// ADD / UPDATE STUDENT
-// ========================================
+async function loadMyRoom() {
 
-addStudentForm.addEventListener("submit", async function (event) {
+    const roomSection = document.getElementById("room");
+
+    try {
+        const response = await fetch(
+            `${API_URL}/room-allocations/my/current`,
+            {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        if (response.status === 404) {
+            roomSection.innerHTML = `
+                <h2>My Room</h2>
+                <div class="no-room-card">
+                    <h3>No Room Allocated</h3>
+                    <p>Your room has not been allocated yet.</p>
+                    <p>Please contact the hostel administrator.</p>
+                </div>
+            `;
+
+            document.getElementById("roomNumber").textContent =
+                "Not Allocated";
+
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Unable to load room details");
+        }
+
+        const allocation = await response.json();
+        const room = allocation.room;
+
+        displayMyRoom(allocation);
+
+        document.getElementById("roomNumber").textContent =
+            room.roomNumber || "-";
+
+    } catch (error) {
+        console.error("My Room Error:", error);
+
+        roomSection.innerHTML = `
+            <h2>My Room</h2>
+            <p>Unable to load room details. Please try again.</p>
+        `;
+    }
+}
+
+
+function showStudentMessage(message, type = "success") {
+
+    let toast = document.getElementById("studentToast");
+
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "studentToast";
+        toast.className = "student-toast";
+        document.body.appendChild(toast);
+    }
+
+    toast.textContent = message;
+    toast.className = `student-toast ${type} show`;
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
+}
+
+
+// Submit Student Complaint
+const complaintForm = document.getElementById("complaintForm");
+
+complaintForm.addEventListener("submit", async (event) => {
 
     event.preventDefault();
 
-    // Collect form data
-    const studentData = {
-
-        name: document.getElementById("name").value.trim(),
-
-        email: document.getElementById("email").value.trim(),
-
-        phone: document.getElementById("phone").value.trim(),
-
-        course: document.getElementById("course").value.trim(),
-
-        college: document.getElementById("college").value.trim()
-
+    const complaintData = {
+        title: document.getElementById("complaintTitle").value.trim(),
+        category: document.getElementById("complaintCategory").value,
+        description: document.getElementById("complaintDescription").value.trim()
     };
 
-    // Determine operation
-    const isEditing = editingStudentId !== null;
-
-    const url = isEditing
-        ? `${API_URL}/${editingStudentId}`
-        : API_URL;
-
-    const method = isEditing ? "PUT" : "POST";
-
     try {
 
-        // Send request to Spring Boot
-        const response = await fetch(url, {
-
-            method: method,
-
+        const response = await fetch(`${API_URL}/complaints/my`, {
+            method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
             },
-
-            body: JSON.stringify(studentData)
-
+            body: JSON.stringify(complaintData)
         });
 
         if (!response.ok) {
-
-            const errorMessage = await response.text();
-
-            throw new Error(errorMessage || "Student operation failed");
-
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.message || "Unable to submit complaint");
         }
 
-        // Show correct success message
-        if (isEditing) {
+        complaintForm.reset();
 
-            alert("Student updated successfully!");
-
-        } else {
-
-            alert("Student added successfully!");
-
-        }
-
-        // Reset form and modal
-        closeStudentModal();
-
-        // Refresh student list
-        await loadStudents();
+       showStudentMessage("Complaint submitted successfully!", "success");
+       loadMyComplaints();
 
     } catch (error) {
 
-        console.error("Student Operation Error:", error);
-
-        alert("Unable to save student: " + error.message);
-
-    }
-
-});
-
-// ========================================
-// DELETE STUDENT
-// ========================================
-
-// Open Delete Confirmation Modal
-function deleteStudent(studentId) {
-
-    deletingStudentId = studentId;
-
-    deleteModal.style.display = "flex";
-
-}
-
-
-// Close Delete Modal
-function closeDeleteModal() {
-
-    deleteModal.style.display = "none";
-
-    deletingStudentId = null;
-
-}
-
-
-// Close using X button
-closeDeleteModalBtn.addEventListener("click", function () {
-
-    closeDeleteModal();
-
-});
-
-
-// Close using Cancel button
-cancelDeleteBtn.addEventListener("click", function () {
-
-    closeDeleteModal();
-
-});
-
-
-// Close when clicking outside
-deleteModal.addEventListener("click", function (event) {
-
-    if (event.target === deleteModal) {
-
-        closeDeleteModal();
+        console.error("Complaint Error:", error);
+        showStudentMessage(error.message, "error");
 
     }
 
 });
 
 
-// Confirm and Delete Student
-confirmDeleteBtn.addEventListener("click", async function () {
 
-    if (deletingStudentId === null) {
-        return;
-    }
+async function loadMyComplaints() {
+
+    const complaintsList = document.getElementById("myComplaintsList");
 
     try {
 
-        const response = await fetch(`${API_URL}/${deletingStudentId}`, {
-
-            method: "DELETE"
-
+        const response = await fetch(`${API_URL}/complaints/my`, {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
         });
 
         if (!response.ok) {
 
-            const errorMessage = await response.text();
+    const errorText = await response.text();
 
-            throw new Error(errorMessage || "Failed to delete student");
+    console.error("Complaint API Status:", response.status);
+    console.error("Complaint API Error:", errorText);
 
+    throw new Error("Unable to load complaints");
+}
+
+        const complaints = await response.json();
+        // Update Overview complaint counts
+
+document.getElementById("complaintCount").textContent =
+    complaints.length;
+
+document.getElementById("pendingComplaints").textContent =
+    complaints.filter(c => c.status === "PENDING").length;
+
+        if (complaints.length === 0) {
+            complaintsList.innerHTML = `
+                <p class="no-complaints">
+                    You haven't submitted any complaints yet.
+                </p>
+            `;
+            return;
         }
 
-        alert("Student deleted successfully!");
-
-        closeDeleteModal();
-
-        await loadStudents();
+        displayMyComplaints(complaints);
 
     } catch (error) {
 
-        console.error("Delete Student Error:", error);
+        console.error("Load Complaints Error:", error);
 
-        alert("Unable to delete student: " + error.message);
-
+        complaintsList.innerHTML = `
+            <p class="no-complaints">
+                Unable to load complaints. Please try again.
+            </p>
+        `;
     }
+}
 
-});
+
+// Load Student Allocation History
+
+async function loadAllocationHistory() {
+
+    const historyList = document.getElementById("allocationHistoryList");
+
+    try {
+
+        const response = await fetch(`${API_URL}/room-allocations/my`, {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load allocation history");
+        }
+
+        const allocations = await response.json();
+
+        if (allocations.length === 0) {
+            historyList.innerHTML = `
+                <p class="no-complaints">
+                    No room allocation history available.
+                </p>
+            `;
+            return;
+        }
+
+        displayAllocationHistory(allocations);
+
+    } catch (error) {
+
+        console.error("Allocation History Error:", error);
+
+        historyList.innerHTML = `
+            <p class="no-complaints">
+                Unable to load allocation history. Please try again.
+            </p>
+        `;
+    }
+}
 
 
-// ========================================
-// LOAD STUDENTS WHEN PAGE OPENS
-// ========================================
+// Display Allocation History
 
-loadStudents();
+function displayAllocationHistory(allocations) {
+
+    const historyList = document.getElementById("allocationHistoryList");
+
+    historyList.innerHTML = allocations.map(allocation => {
+
+        const room = allocation.room || {};
+
+        const status = allocation.active ? "ACTIVE" : "VACATED";
+
+        return `
+            <div class="allocation-history-item">
+
+                <div class="allocation-history-header">
+                    <h3>Room ${escapeHtml(room.roomNumber || "-")}</h3>
+
+                    <span class="allocation-status ${status.toLowerCase()}">
+                        ${status}
+                    </span>
+                </div>
+
+                <div class="allocation-history-details">
+
+                    <div class="allocation-history-detail">
+                        <label>Floor</label>
+                        <p>${room.floor ?? "-"}</p>
+                    </div>
+
+                    <div class="allocation-history-detail">
+                        <label>Allocation Date</label>
+                        <p>
+                            ${allocation.allocationDate
+                                ? new Date(allocation.allocationDate).toLocaleDateString()
+                                : "-"}
+                        </p>
+                    </div>
+
+                    <div class="allocation-history-detail">
+                        <label>Vacated Date</label>
+                        <p>
+                            ${allocation.vacatedAt
+                                ? new Date(allocation.vacatedAt).toLocaleDateString()
+                                : "-"}
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+
+    }).join("");
+}
+
+
+
+
+
+function displayMyComplaints(complaints) {
+
+    const complaintsList = document.getElementById("myComplaintsList");
+
+    complaintsList.innerHTML = complaints.map(complaint => `
+        <div class="student-complaint-item">
+
+            <div class="student-complaint-header">
+                <h4>${escapeHtml(complaint.title)}</h4>
+                <span class="complaint-status ${complaint.status.toLowerCase()}">
+                    ${complaint.status.replace("_", " ")}
+                </span>
+            </div>
+
+            <p class="student-complaint-category">
+                Category: ${escapeHtml(complaint.category)}
+            </p>
+
+            <p class="student-complaint-description">
+                ${escapeHtml(complaint.description)}
+            </p>
+
+            <small>
+                Submitted:
+                ${complaint.createdAt
+                    ? new Date(complaint.createdAt).toLocaleDateString()
+                    : "-"}
+            </small>
+
+        </div>
+    `).join("");
+}
+
+loadMyComplaints();
+
+
+function displayMyRoom(allocation) {
+
+    const room = allocation.room;
+    const roomSection = document.getElementById("room");
+
+    roomSection.innerHTML = `
+        <h2>My Room</h2>
+
+        <div class="my-room-card">
+
+            <div class="room-card-header">
+                <div>
+                    <p>YOUR ALLOCATED ROOM</p>
+                    <h3>Room ${escapeHtml(room.roomNumber)}</h3>
+                </div>
+
+                <span class="room-active-badge">ACTIVE</span>
+            </div>
+
+            <div class="room-details-grid">
+
+                <div class="room-detail">
+                    <label>Floor</label>
+                    <p>${room.floor ?? "-"}</p>
+                </div>
+
+                <div class="room-detail">
+                    <label>Total Capacity</label>
+                    <p>${room.capacity ?? "-"}</p>
+                </div>
+
+                <div class="room-detail">
+                    <label>Occupied Beds</label>
+                    <p>${room.occupiedBeds ?? "-"}</p>
+                </div>
+
+                <div class="room-detail">
+                    <label>Available Beds</label>
+                    <p>${room.availableBeds ?? "-"}</p>
+                </div>
+
+                <div class="room-detail">
+                    <label>Allocation Date</label>
+                    <p>
+                        ${allocation.allocationDate
+                            ? new Date(allocation.allocationDate).toLocaleDateString()
+                            : "-"}
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    `;
+}
+
+
+loadStudentProfile();
+loadMyRoom();
+loadAllocationHistory();
