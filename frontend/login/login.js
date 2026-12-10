@@ -1,5 +1,4 @@
-
-const API_URL = "http://localhost:8080/api/auth/login";
+const API_URL = `${window.API_BASE_URL}/auth/login`;
 
 document.addEventListener("DOMContentLoaded", () => {
 

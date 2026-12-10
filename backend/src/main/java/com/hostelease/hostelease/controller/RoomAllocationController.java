@@ -13,7 +13,7 @@ import com.hostelease.hostelease.service.StudentService;
 
 @RestController
 @RequestMapping("/api/room-allocations")
-@CrossOrigin(origins = "http://127.0.0.1:5500")
+// @CrossOrigin(origins = "http://127.0.0.1:5500")
 public class RoomAllocationController {
 
     private final RoomAllocationService allocationService;

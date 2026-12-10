@@ -1,5 +1,5 @@
 
-var API_URL = "http://localhost:8080/api";
+var API_URL = window.API_BASE_URL;
 var token = localStorage.getItem("token");
 
 // Check admin login

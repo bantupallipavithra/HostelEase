@@ -21,6 +21,9 @@ public class OpenAIService {
     @Value("${openai.api.model:gpt-4.1-mini}")
     private String model;
 
+    @Value("${openai.api.key:}")
+    private String apiKey;
+
     public OpenAIService(RestClient openAIRestClient,
             ObjectMapper objectMapper) {
         this.restClient = openAIRestClient;
@@ -29,6 +32,11 @@ public class OpenAIService {
 
     public AiComplaintAnalysis analyzeComplaint(
             String title, String description, String category) {
+
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new IllegalStateException(
+                    "OpenAI API key is not configured");
+        }
 
         String prompt = """
                 Analyse this hostel complaint.

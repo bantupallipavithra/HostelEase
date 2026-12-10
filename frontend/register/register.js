@@ -1,4 +1,3 @@
-
 const passwordInput = document.getElementById("password");
 const togglePassword = document.getElementById("togglePassword");
 const registerForm = document.getElementById("registerForm");
@@ -42,7 +41,7 @@ registerForm.addEventListener("submit", async function (event) {
 
     try {
 
-        const response = await fetch("http://localhost:8080/api/auth/register", {
+        const response = await fetch(`${window.API_BASE_URL}/auth/register`,  {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

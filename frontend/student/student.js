@@ -40,7 +40,7 @@ document.getElementById("logoutButton").addEventListener("click", () => {
     window.location.href = "../login/login.html";
 
 });
-const API_URL = "http://localhost:8080/api";
+const API_URL = window.API_BASE_URL;
 const token = localStorage.getItem("token");
 
 let currentStudent = null;

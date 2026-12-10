@@ -1,14 +1,15 @@
 
 package com.hostelease.hostelease.config;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -31,6 +32,12 @@ public class SecurityConfig {
         @Bean
         public PasswordEncoder passwordEncoder() {
                 return new BCryptPasswordEncoder();
+        }
+
+        @Bean
+        public AuthenticationManager authenticationManager(
+                        AuthenticationConfiguration configuration) throws Exception {
+                return configuration.getAuthenticationManager();
         }
 
         @Bean
@@ -79,7 +86,8 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.PUT, "/api/complaints/*").hasRole("ADMIN")
                                                 .requestMatchers(HttpMethod.PATCH, "/api/complaints/*/status")
                                                 .hasRole("ADMIN")
-                                                .requestMatchers(HttpMethod.DELETE, "/api/complaints/*").hasRole("ADMIN")
+                                                .requestMatchers(HttpMethod.DELETE, "/api/complaints/*")
+                                                .hasRole("ADMIN")
 
                                                 // Room allocation
                                                 // Student: View only their own allocation information
@@ -124,8 +132,19 @@ public class SecurityConfig {
 
                 CorsConfiguration configuration = new CorsConfiguration();
 
-                configuration.setAllowedOrigins(
-                                List.of("http://127.0.0.1:5500"));
+                List<String> allowedOrigins = new ArrayList<>();
+
+                // Local frontend
+                allowedOrigins.add("http://127.0.0.1:5500");
+
+                // Deployed frontend
+                String frontendUrl = System.getenv("FRONTEND_URL");
+
+                if (frontendUrl != null && !frontendUrl.isBlank()) {
+                        allowedOrigins.add(frontendUrl);
+                }
+
+                configuration.setAllowedOrigins(allowedOrigins);
 
                 configuration.setAllowedMethods(
                                 List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
@@ -142,10 +161,4 @@ public class SecurityConfig {
                 return source;
         }
 
-        @Bean
-        public AuthenticationManager authenticationManager(
-                        AuthenticationConfiguration configuration) throws Exception {
-
-                return configuration.getAuthenticationManager();
-        }
 }
