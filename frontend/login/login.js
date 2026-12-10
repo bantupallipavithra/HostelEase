@@ -1,3 +1,4 @@
+
 const API_URL = `${window.API_BASE_URL}/auth/login`;
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -30,30 +31,48 @@ document.addEventListener("DOMContentLoaded", () => {
                 })
             });
 
-            const data = await response.json();
+            const responseText = await response.text();
 
-            if (!response.ok) {
-                throw new Error(data.message || "Invalid username or password");
+            let data = {};
+
+            if (responseText) {
+                try {
+                    data = JSON.parse(responseText);
+                } catch {
+                    throw new Error(
+                        `Server returned an invalid response (HTTP ${response.status})`
+                    );
+                }
             }
 
-            // Store login details
+            if (!response.ok) {
+                throw new Error(
+                    data.message ||
+                    data.error ||
+                    responseText ||
+                    `Login failed (HTTP ${response.status})`
+                );
+            }
+
+            if (!data.token || !data.role) {
+                throw new Error("Login response is missing token or role.");
+            }
+
             localStorage.setItem("token", data.token);
             localStorage.setItem("username", data.username);
             localStorage.setItem("role", data.role);
 
-            // Redirect based on role
             if (data.role === "ADMIN") {
                 window.location.href = "../dashboard/dashboard.html";
-            }
-            else if (data.role === "STUDENT") {
+            } else if (data.role === "STUDENT") {
                 window.location.href = "../student/student.html";
-            }
-            else {
+            } else {
                 throw new Error("Invalid user role");
             }
 
         } catch (error) {
 
+            console.error("Login error:", error);
             errorMessage.textContent =
                 error.message || "Unable to connect to server";
 
