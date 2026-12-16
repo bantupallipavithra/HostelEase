@@ -100,9 +100,20 @@ body {
 }
 
 #errorMessage {
-    color: #e53935;
+    color: #d93025;
+    background: #fff0ef;
+    border: 1px solid #ffc9c5;
+    border-left: 4px solid #e53935;
+    border-radius: 8px;
     font-size: 13px;
+    font-weight: 600;
+    padding: 11px 12px;
     margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+#errorMessage:empty {
+    display: none;
 }
 
 .register-link {
@@ -130,4 +141,29 @@ body {
     .login-card {
         padding: 32px 23px;
     }
+}
+
+.password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-wrapper input {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 45px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 5px;
+    width: auto;
+    color: #333;
 }

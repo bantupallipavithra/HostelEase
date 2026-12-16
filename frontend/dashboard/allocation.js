@@ -1,6 +1,7 @@
 
 const allocationsContainer = document.getElementById("allocationsContent");
 
+
 // Load active allocations
 async function loadAllocations() {
     try {
@@ -29,8 +30,21 @@ async function loadAllocations() {
             );
 
             if (allocationResponse.ok) {
-                const allocation = await allocationResponse.json();
-                allocations.push(allocation);
+                const responseText = await allocationResponse.text();
+
+                if (responseText.trim()) {
+                    const allocation = JSON.parse(responseText);
+
+                    if (allocation && allocation.id) {
+                        allocations.push(allocation);
+                    }
+                }
+            } else if (allocationResponse.status !== 404) {
+                console.error(
+                    `Failed to load allocation for student ${student.id}:`,
+                    allocationResponse.status,
+                    await allocationResponse.text()
+                );
             }
         }
 
@@ -43,6 +57,7 @@ async function loadAllocations() {
             "<p>Unable to load room allocations.</p>";
     }
 }
+
 
 // Display allocations
 

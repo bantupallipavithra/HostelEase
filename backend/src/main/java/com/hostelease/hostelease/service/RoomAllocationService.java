@@ -131,6 +131,7 @@ public class RoomAllocationService {
     }
 
     // Get current allocation of student
+    // Get current allocation of student
     public RoomAllocation getCurrentAllocation(Long studentId) {
 
         if (!studentRepository.existsById(studentId)) {
@@ -140,9 +141,7 @@ public class RoomAllocationService {
 
         return allocationRepository
                 .findByStudent_IdAndActiveTrue(studentId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "No active room allocation found for student: "
-                                + studentId));
+                .orElse(null);
     }
 
     // Update room status

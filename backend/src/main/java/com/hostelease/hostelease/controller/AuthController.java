@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 
 import org.springframework.security.core.Authentication;
+import org.springframework.security.authentication.BadCredentialsException;
 
 import com.hostelease.hostelease.dto.LoginRequest;
 import com.hostelease.hostelease.dto.RegisterRequest;
@@ -46,21 +47,31 @@ public class AuthController {
     public ResponseEntity<Map<String, String>> login(
             @Valid @RequestBody LoginRequest request) {
 
-        Authentication authentication = authService.login(request);
+        try {
+            Authentication authentication = authService.login(request);
 
-        String token = jwtService.generateToken(authentication.getName());
+            String token = jwtService.generateToken(authentication.getName());
 
-        String role = authentication.getAuthorities()
-                .iterator()
-                .next()
-                .getAuthority()
-                .replace("ROLE_", "");
+            String role = authentication.getAuthorities()
+                    .iterator()
+                    .next()
+                    .getAuthority()
+                    .replace("ROLE_", "");
 
-        return ResponseEntity.ok(Map.of(
-                "message", "Login successful",
-                "username", authentication.getName(),
-                "role", role,
-                "token", token
-        ));
+            return ResponseEntity.ok(Map.of(
+                    "message", "Login successful",
+                    "username", authentication.getName(),
+                    "role", role,
+                    "token", token
+            ));
+
+        } catch (BadCredentialsException exception) {
+
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of(
+                            "message", "Invalid username or password. Please try again."
+                    ));
+        }
     }
 }

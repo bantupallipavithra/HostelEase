@@ -2,10 +2,25 @@
 var API_URL = window.API_BASE_URL;
 var token = localStorage.getItem("token");
 
-// Check admin login
-if (!token || localStorage.getItem("role") !== "ADMIN") {
-    window.location.href = "../login/login.html";
+function checkAdminAuthentication() {
+    const currentToken = localStorage.getItem("token");
+    const currentRole = localStorage.getItem("role");
+
+    if (!currentToken || currentRole !== "ADMIN") {
+        window.location.replace("../login/login.html");
+        return false;
+    }
+
+    return true;
 }
+
+// Check authentication when page loads
+checkAdminAuthentication();
+
+// Prevent protected page from being restored after logout
+window.addEventListener("pageshow", function () {
+    checkAdminAuthentication();
+});
 
 // Common toast message
 function showMessage(message, type = "success") {
@@ -112,6 +127,11 @@ function showConfirm(message, onConfirm, confirmText = "Yes, Continue") {
 
 // Logout
 document.getElementById("logoutButton")?.addEventListener("click", () => {
-    localStorage.clear();
-    window.location.href = "../login/login.html";
+
+    localStorage.removeItem("token");
+    localStorage.removeItem("username");
+    localStorage.removeItem("role");
+
+    window.location.replace("../login/login.html");
+
 });

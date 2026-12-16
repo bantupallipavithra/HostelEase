@@ -135,6 +135,7 @@ public class SecurityConfig {
                 List<String> allowedOrigins = new ArrayList<>();
 
                 // Local frontend
+                // allowedOrigins.add("http://localhost:5173");
                 allowedOrigins.add("http://127.0.0.1:5500");
 
                 // Deployed frontend
